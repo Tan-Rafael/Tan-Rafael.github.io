@@ -1,0 +1,471 @@
+/* ===== Lapisan: scene 0, hologram 1, konten 2, laser 4, HUD 5, kontrol 6, dialog 10 ===== */
+.layers {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+}
+.scene__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.scene__canvas:active {
+  cursor: grabbing;
+}
+.fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fx--holo {
+  z-index: 1;
+}
+.fx--laser {
+  z-index: 4;
+}
+
+/* Tanpa WebGL: latar gradien menggantikan scene, hologram dan laser tetap jalan. */
+html[data-scene='nowebgl'] .layers,
+html[data-scene='lost'] .layers {
+  background:
+    radial-gradient(60% 50% at 78% 30%, rgba(143, 233, 255, 0.13), transparent 70%),
+    radial-gradient(50% 45% at 18% 78%, rgba(255, 176, 46, 0.09), transparent 70%), var(--bg);
+}
+html[data-theme='light'][data-scene='nowebgl'] .layers,
+html[data-theme='light'][data-scene='lost'] .layers {
+  background:
+    radial-gradient(60% 50% at 78% 30%, rgba(11, 111, 148, 0.14), transparent 70%),
+    radial-gradient(50% 45% at 18% 78%, rgba(168, 86, 0, 0.1), transparent 70%), var(--bg);
+}
+
+/* ===== Konten: tembus pointer kecuali panel, supaya scene bisa diseret ===== */
+main {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  outline: none;
+  transition: opacity 0.28s ease;
+}
+html[data-peek='on'] main {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.28s ease,
+    visibility 0s 0.28s;
+}
+
+.sec {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 130svh;
+  padding: clamp(72px, 12svh, 140px) var(--gutter);
+  pointer-events: none;
+  outline: none;
+}
+.sec:first-child {
+  min-height: 114svh;
+}
+.sec--left {
+  justify-content: flex-start;
+}
+.sec--right {
+  justify-content: flex-end;
+}
+
+/* ===== Panel terminal ===== */
+.panel {
+  pointer-events: auto;
+  width: clamp(340px, 44vw, 620px);
+  max-width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: var(--shadow);
+  opacity: var(--pa, 1);
+  transform: translate3d(0, calc((1 - var(--pa, 1)) * 28px), 0);
+  will-change: opacity, transform;
+}
+.panel--wide {
+  width: clamp(360px, 50vw, 720px);
+}
+.panel__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  font: 500 0.72rem/1 var(--font-mono);
+  color: var(--muted);
+}
+.panel__led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+}
+.panel__path {
+  color: var(--ice);
+}
+.panel__dim {
+  margin-left: auto;
+}
+.panel__body {
+  padding: clamp(1.1rem, 2.4vw, 1.9rem);
+}
+
+/* ===== Judul "ditulis ulang" dan kata yang muncul bersama laser ===== */
+.h {
+  position: relative;
+  margin-bottom: 1rem;
+  font: 600 clamp(1.7rem, 3.4vw, 2.6rem) / 1.14 var(--font-mono);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h1.h {
+  font-size: clamp(2.2rem, 5.2vw, 3.9rem);
+}
+.scr__live {
+  display: none;
+}
+html[data-fx='on'] .scr__ghost {
+  color: transparent;
+}
+html[data-fx='on'] .scr__live {
+  display: block;
+  position: absolute;
+  inset: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.kicker {
+  margin-bottom: 0.9rem;
+  font: 500 0.78rem/1.4 var(--font-mono);
+  color: var(--amber);
+  letter-spacing: 0.03em;
+}
+.lead {
+  max-width: 60ch;
+  margin-bottom: 1.4rem;
+  font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+  line-height: 1.65;
+}
+.rw {
+  display: inline-block;
+}
+html[data-fx='on'] .rw:not(.on) {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(0.3em);
+}
+html[data-fx='on'] .rw {
+  transition:
+    opacity 0.28s ease,
+    filter 0.28s ease,
+    transform 0.28s ease,
+    color 0.2s ease;
+}
+html[data-fx='on'] .rw.hot {
+  color: var(--amber);
+  text-shadow: 0 0 14px var(--amber);
+}
+.hint {
+  margin-top: 1.6rem;
+  font: 400 0.76rem/1.4 var(--font-mono);
+  color: var(--muted);
+}
+
+/* ===== HUD ===== */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 5;
+  pointer-events: none;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ice), var(--amber));
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+.dots {
+  position: fixed;
+  right: max(8px, env(safe-area-inset-right));
+  top: 50%;
+  z-index: 5;
+  transform: translateY(-50%);
+}
+.dots ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.dots__a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0.3rem 0.4rem;
+  color: var(--muted);
+  font: 500 0.72rem/1 var(--font-mono);
+  text-decoration: none;
+}
+.dots__label {
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel-solid);
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.dots__a:hover .dots__label,
+.dots__a:focus-visible .dots__label {
+  opacity: 1;
+  transform: none;
+}
+.dots__dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+.dots__a:hover .dots__dot {
+  border-color: var(--ice);
+}
+.dots__a[aria-current='location'] .dots__dot {
+  background: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+  transform: scale(1.3);
+}
+.readout {
+  position: fixed;
+  left: max(var(--gutter), env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 1;
+  font: 500 0.72rem/1 var(--font-mono);
+  color: var(--muted);
+  pointer-events: none;
+}
+.readout b {
+  margin-left: 0.4rem;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* ===== Kontrol ===== */
+.controls {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.seg {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.seg__b {
+  min-width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.78rem/1 var(--font-mono);
+  cursor: pointer;
+}
+.seg__b:hover {
+  background: var(--hover);
+}
+.seg__b[aria-pressed='true'] {
+  background: var(--ice);
+  color: var(--on-ice);
+}
+.pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 0.8rem;
+  width: min(300px, calc(100vw - 28px));
+  padding: 1rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: 14px;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+}
+.pop__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+.pop__row--col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+.pop__note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ===== Penanda status ===== */
+.loading,
+.toast,
+.notice,
+.peekexit {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+}
+.loading {
+  z-index: 5;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--panel);
+  font: 500 0.76rem/1.2 var(--font-mono);
+  color: var(--muted);
+  pointer-events: none;
+}
+.peekexit {
+  z-index: 7;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--amber);
+  border-radius: 999px;
+  background: var(--panel-solid);
+  color: var(--text);
+  font: 600 0.85rem/1 var(--font-sans);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.notice {
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--amber);
+  border-radius: 12px;
+  background: var(--panel-solid);
+  font-size: 0.88rem;
+  box-shadow: var(--shadow);
+}
+.toast {
+  z-index: 9;
+  max-width: calc(100vw - 32px);
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: 10px;
+  background: var(--panel-solid);
+  font-size: 0.88rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast:empty {
+  display: none;
+}
+
+/* ===== Ponsel: scene di bagian atas, panel mengalir di bawah ===== */
+@media (max-width: 760px) {
+  .sec {
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 118svh;
+    padding: 44svh 12px calc(7svh + env(safe-area-inset-bottom));
+  }
+  .sec:first-child {
+    min-height: 108svh;
+  }
+  .sec--left,
+  .sec--right {
+    justify-content: center;
+  }
+  .panel,
+  .panel--wide {
+    width: 100%;
+  }
+  .panel__body {
+    padding: 1rem 1.05rem 1.2rem;
+  }
+  .dots {
+    display: none;
+  }
+  .readout {
+    top: max(22px, calc(env(safe-area-inset-top) + 10px));
+    bottom: auto;
+    left: max(14px, env(safe-area-inset-left));
+    font-size: 0.64rem;
+  }
+  .readout b {
+    display: none;
+  }
+  .hide-sm {
+    display: none !important;
+  }
+  .controls {
+    gap: 0.3rem;
+  }
+}
+@media (max-width: 380px) {
+  .controls .seg__b {
+    min-width: 36px;
+  }
+  .controls .ibtn {
+    width: 36px;
+    height: 36px;
+  }
+}

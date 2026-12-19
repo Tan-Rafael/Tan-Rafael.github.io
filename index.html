@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>__SEO_TITLE__</title>
+    <meta name="description" content="__SEO_DESCRIPTION__" />
+    <meta name="keywords" content="__SEO_KEYWORDS__" />
+    <meta name="author" content="__NAME__" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#090f19" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href="__PAGE_URL__" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="__NAME__" />
+    <meta property="og:title" content="__SEO_TITLE__" />
+    <meta property="og:description" content="__SEO_DESCRIPTION__" />
+    <meta property="og:url" content="__PAGE_URL__" />
+    <meta property="og:image" content="__PAGE_URL__og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="__NAME__ (@__HANDLE__): portfolio 3D, Python, menuju AI Engineer" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="__SEO_TITLE__" />
+    <meta name="twitter:description" content="__SEO_DESCRIPTION__" />
+    <meta name="twitter:image" content="__PAGE_URL__og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "__NAME__",
+        "alternateName": "__HANDLE__",
+        "url": "__PAGE_URL__",
+        "sameAs": ["__GITHUB_URL__"],
+        "knowsAbout": ["Python"]
+      }
+    </script>
+
+    <style>
+      html { background: #090f19; color-scheme: dark; }
+      html[data-theme='light'] { background: #eef2f7; color-scheme: light; }
+    </style>
+    <script>
+      /* Terapkan tema dan bahasa tersimpan sebelum cat pertama supaya tidak berkedip. */
+      (function () {
+        try {
+          var d = document.documentElement;
+          var s = JSON.parse(localStorage.getItem('c3d:settings') || '{}') || {};
+          var t = s.theme === 'dark' || s.theme === 'light' ? s.theme : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          d.setAttribute('data-theme', t);
+          d.style.colorScheme = t;
+          if (s.lang === 'id' || s.lang === 'en') d.lang = s.lang;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <div class="noscript">
+        <h1>__NAME__</h1>
+        <p>Situs ini memerlukan JavaScript untuk scene 3D interaktifnya. Profil GitHub: <a href="__GITHUB_URL__">__GITHUB_URL__</a></p>
+        <p>This site needs JavaScript for its interactive 3D scene. GitHub profile: <a href="__GITHUB_URL__">__GITHUB_URL__</a></p>
+      </div>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

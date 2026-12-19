@@ -1,0 +1,58 @@
+# Pemeriksaan untuk pull request dan cabang selain main: tipe, lint, unit test, build (akar dan sub-path), lalu uji e2e di browser.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Tipe, lint, unit test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build (domain akar) dan periksa
+        run: |
+          npm run build
+          npm run check:base -- --dir dist --base /
+      - name: Build (sub-path /portfolio/) dan periksa
+        env:
+          VITE_BASE: /portfolio/
+          VITE_SITE_URL: https://contoh.github.io
+        run: |
+          npx vite build --outDir dist-base --emptyOutDir
+          npm run check:base -- --dir dist-base --base /portfolio/ --site https://contoh.github.io
+
+  e2e:
+    name: Uji e2e di browser
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e

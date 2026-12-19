@@ -1,0 +1,55 @@
+{
+  "name": "tan-rafael-portfolio-3d",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Situs portfolio 3D interaktif untuk Chen Cai Lian (@Tan-Rafael). Arah desain: Terminal Orbit.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "node --test --test-concurrency=1 \"e2e/*.test.mjs\"",
+    "data:github": "tsx scripts/fetch-github.ts",
+    "og": "tsx scripts/make-og-image.ts",
+    "check:base": "tsx scripts/check-base-path.ts",
+    "pyodide:selfhost": "tsx scripts/selfhost-pyodide.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/martian-mono": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "4.14.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jsdom": "^31.2.0",
+    "playwright": "1.63.0",
+    "pyodide": "0.29.5",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

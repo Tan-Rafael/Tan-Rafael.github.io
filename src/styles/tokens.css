@@ -1,0 +1,81 @@
+/* Token desain. Gelap adalah dasar; tema terang menimpa lewat atribut data-theme yang diatur JS. */
+:root {
+  --font-mono: 'Martian Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --bg: #090f19;
+  --panel: rgba(8, 13, 22, 0.76);
+  --panel-solid: #0b1320;
+  --edge: rgba(143, 233, 255, 0.2);
+  --edge-strong: rgba(143, 233, 255, 0.42);
+  --line: rgba(143, 233, 255, 0.12);
+  --hover: rgba(143, 233, 255, 0.1);
+  --field: rgba(0, 0, 0, 0.22);
+  --text: #dfe9f5;
+  --muted: #8da0b8;
+  --ice: #8fe9ff;
+  --on-ice: #04202a;
+  --amber: #ffb02e;
+  --on-amber: #1a1204;
+  --danger: #ff8a8a;
+  --focus: #ffd27a;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+
+  --done: #6fdca0;
+  --now: #ffb02e;
+  --next: #8fe9ff;
+  --later: #8493ab;
+
+  --heat-0: rgba(143, 233, 255, 0.07);
+  --heat-1: #1d4254;
+  --heat-2: #2b7d94;
+  --heat-3: #54c5df;
+  --heat-4: #b6f3ff;
+
+  --game-bg: #0b1220;
+  --game-grid: rgba(143, 233, 255, 0.08);
+  --game-snake: #8fe9ff;
+  --game-head: #e6fbff;
+  --game-food: #ffb02e;
+
+  --gutter: clamp(16px, 5vw, 72px);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #eef2f7;
+  --panel: rgba(247, 250, 253, 0.86);
+  --panel-solid: #f7fafd;
+  --edge: rgba(11, 90, 120, 0.26);
+  --edge-strong: rgba(11, 90, 120, 0.7);
+  --line: rgba(27, 42, 69, 0.13);
+  --hover: rgba(11, 111, 148, 0.1);
+  --field: rgba(255, 255, 255, 0.7);
+  --text: #1b2a45;
+  --muted: #4b5c76;
+  --ice: #0b6f94;
+  --on-ice: #ffffff;
+  --amber: #9c5000;
+  --on-amber: #ffffff;
+  --danger: #b3261e;
+  --focus: #0b6f94;
+  --shadow: 0 20px 50px rgba(27, 42, 69, 0.18);
+
+  --done: #167043;
+  --now: #9c5000;
+  --next: #0b6f94;
+  --later: #5b6a82;
+
+  --heat-0: rgba(27, 42, 69, 0.07);
+  --heat-1: #b9d5e3;
+  --heat-2: #78b3cb;
+  --heat-3: #2f89ab;
+  --heat-4: #0b5f80;
+
+  --game-bg: #f3f7fb;
+  --game-grid: rgba(11, 111, 148, 0.13);
+  --game-snake: #0b6f94;
+  --game-head: #083f57;
+  --game-food: #c26a00;
+  color-scheme: light;
+}

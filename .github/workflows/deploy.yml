@@ -1,0 +1,114 @@
+# Deploy situs ke GitHub Pages dan menyegarkan snapshot data GitHub secara berkala.
+# Prasyarat (sekali saja): Settings > Pages > Build and deployment > Source = "GitHub Actions".
+name: Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Tiap 6 jam: bangun ulang agar snapshot data GitHub (repo, bahasa, aktivitas) tetap segar.
+    # GitHub menonaktifkan jadwal otomatis bila repo tidak ada aktivitas 60 hari; jalankan manual sekali untuk menyalakannya lagi.
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Periksa kode
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  build:
+    name: Build
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Tentukan base path dan URL situs
+        id: site
+        env:
+          OWNER: ${{ github.repository_owner }}
+          # github.repository selalu ada (juga pada pemicu jadwal); github.event.repository tidak dijamin ada di sana
+          FULL_NAME: ${{ github.repository }}
+          # Opsional, untuk domain sendiri: Settings > Secrets and variables > Actions > Variables
+          SITE_URL_OVERRIDE: ${{ vars.SITE_URL }}
+          SITE_BASE_OVERRIDE: ${{ vars.SITE_BASE }}
+        run: |
+          set -euo pipefail
+          REPO="${FULL_NAME#*/}"
+          owner_lc="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          repo_lc="$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
+          # repo bernama <pengguna>.github.io dilayani di akar domain, repo lain di /<nama-repo>/
+          if [ "$repo_lc" = "${owner_lc}.github.io" ]; then base="/"; else base="/${REPO}/"; fi
+          url="https://${owner_lc}.github.io"
+          if [ -n "${SITE_BASE_OVERRIDE:-}" ]; then base="$SITE_BASE_OVERRIDE"; fi
+          if [ -n "${SITE_URL_OVERRIDE:-}" ]; then url="${SITE_URL_OVERRIDE%/}"; fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Base path: \`$base\` | URL situs: \`$url\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ambil snapshot data GitHub
+        # Kegagalan sementara (jaringan, batas laju) tidak mematahkan build; situs lalu memakai API langsung di browser.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run data:github
+
+      - name: Salin runtime Pyodide sendiri (opsional)
+        if: ${{ vars.SELF_HOST_PYODIDE == 'true' }}
+        run: npm run pyodide:selfhost
+
+      - name: Build
+        env:
+          VITE_BASE: ${{ steps.site.outputs.base }}
+          VITE_SITE_URL: ${{ steps.site.outputs.url }}
+          VITE_PYODIDE_BASE: ${{ vars.SELF_HOST_PYODIDE == 'true' && 'pyodide/' || '' }}
+        run: npm run build
+
+      - name: Periksa base path dan hasil build
+        env:
+          VITE_BASE: ${{ steps.site.outputs.base }}
+          VITE_SITE_URL: ${{ steps.site.outputs.url }}
+        run: npm run check:base -- --dir dist --base "$VITE_BASE" --site "$VITE_SITE_URL"
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publikasi
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

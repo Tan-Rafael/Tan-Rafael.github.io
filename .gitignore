@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+test-results
+public/pyodide
+.env.local
+*.log
+dist-*
+public/data
+.vitest
